@@ -2,10 +2,22 @@
 .DS_Store
 .Rhistory
 
-# Python cache files
+# Python cache and virtual environments
 __pycache__/
 *.pyc
+.venv/
 
-# ECG datasets
+# ECG datasets and generated arrays
 data/raw/
 data/processed/
+data/*.zip
+
+# Exported archives / bundles
+*.zip
+
+# Docs and paper / manuscript drafts (kept outside the code repository)
+docs/
+paper/
+paps/
+nn/
+ECG_Final_Report_Overleaf/
