@@ -34,6 +34,13 @@ scripts/
   preprocess.py            # MLII filtering and four-class beat extraction
   split_data.py            # Frozen patient-separated 60/20/20 split
   normalize_data.py        # Training-only z-score normalization
+paper/
+  main.tex                 # Final Overleaf report source
+  references.bib           # Bibliography
+  arxiv.sty                # Report style file
+  README.md                # Overleaf project notes
+  deck-G09.tex             # Two-slide deck source
+  figures/                 # Report and deck figures
 figures/
   data_overview.png        # Visual summary used in README and deck
 ppt/
@@ -205,6 +212,10 @@ Across the three seeds, test macro-F1 is **0.380–0.420** (mean ≈ 0.395). S a
 - [Seed 44 run](results/runs/real-baseline_cnn_seed44/): [config](results/runs/real-baseline_cnn_seed44/config.json), [history](results/runs/real-baseline_cnn_seed44/history.json), [test metrics](results/runs/real-baseline_cnn_seed44/test_metrics.json), [predictions](results/runs/real-baseline_cnn_seed44/predictions.npz)
 
 Each directory also contains `model_summary.json`, `latency.json`, `test_access.json`, and `history.csv`. Trained checkpoint weights are generated locally but not tracked in Git. The hybrid model was only smoke-tested, not trained on the real data.
+
+## Report sources
+
+The final report source is [paper/main.tex](paper/main.tex), with [references.bib](paper/references.bib), [arxiv.sty](paper/arxiv.sty), and the report figures in [paper/figures/](paper/figures/). The two-slide deck source is also available as [paper/deck-G09.tex](paper/deck-G09.tex); the standalone bundle is in [ppt/](ppt/).
 
 ## Reporting notes
 

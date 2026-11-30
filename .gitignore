@@ -18,9 +18,8 @@ data/*.zip
 # Exported archives / bundles
 *.zip
 
-# Docs and paper / manuscript drafts (kept outside the code repository)
+# Docs and manuscript drafts kept outside the code repository
 docs/
-paper/
 paps/
 nn/
 ECG_Final_Report_Overleaf/

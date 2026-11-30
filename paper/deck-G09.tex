@@ -1,0 +1,265 @@
+% =============================================================================
+% DS 6050 (Fall 2026) â€” 2-Slide Project Presentation Template
+%
+% KEY DEADLINES:
+% - Slide deck finalized in Overleaf (deck-GXX.tex):  Nov 24, 2026
+% - Live Project Presentations (last live session):   Nov 25, 2026
+% - Final Project Report (main.tex + public GitHub):  Dec 13, 2026 (12/13)
+%
+% INSTRUCTIONS FOR TEAMS:
+% 1. Upload this file to the ROOT of your existing team Overleaf project and
+%    rename it to:  deck-GXX.tex   (e.g., deck-G02.tex, deck-G07.tex).
+% 2. To preview/compile your slides in Overleaf: open the top-left "Menu",
+%    set "Main document" to deck-GXX.tex, and click Recompile.
+%    (Switch "Main document" back to main.tex when editing your paper; keep
+%    both files inside the SAME Overleaf project so figures are shared!)
+% 3. Edit ONLY Section A (Team Metadata) and Section B (Slide 1 & Slide 2).
+%    - STRICTLY 2 SLIDES TOTAL (5 minutes live: ~2 min Slide 1, ~3 min Slide 2).
+%    - Do NOT add a 3rd frame, \pause overlays, or \allowframebreaks.
+%    - Keep text telegraphic (short phrases + numbers, not full paragraphs).
+% =============================================================================
+\documentclass[aspectratio=169, 8pt, handout]{beamer}
+
+% ---------------------- DO NOT MODIFY PREAMBLE BELOW -------------------------
+\usepackage[T1]{fontenc}
+\usepackage{textcomp}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
+\usepackage[skins]{tcolorbox}
+
+% UVA Palette
+\definecolor{jblue}{RGB}{35, 45, 75}     % Jefferson Blue
+\definecolor{rred}{RGB}{229, 114, 0}     % Rotunda Orange
+\definecolor{slate}{RGB}{75, 85, 102}
+\definecolor{cardbg}{RGB}{247, 249, 252}
+\definecolor{linegray}{RGB}{216, 222, 232}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=0.55cm, text margin right=0.55cm}
+\setbeamercolor{normal text}{fg=jblue, bg=white}
+\setbeamercolor{structure}{fg=jblue}
+\setbeamercolor{itemize item}{fg=rred}
+\setbeamercolor{itemize subitem}{fg=jblue}
+\setbeamertemplate{itemize item}[square]
+\setbeamertemplate{itemize subitem}[circle]
+\setlength{\leftmargini}{1.15em}
+
+% Clean running footline (identifies group & slide number in consolidated deck)
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=\paperwidth, ht=2.5ex, dp=1.0ex, leftskip=0.55cm, rightskip=0.55cm]{footline}%
+      \color{slate}\scriptsize
+      DS 6050: Deep Learning (Fall 2026)%
+      \hfill%
+      \textbf{\color{jblue}\GroupID\ \textbar\ \ShortTitle}%
+      \hfill%
+      Slide \insertframenumber{} / 2%
+    \end{beamercolorbox}%
+  }%
+}
+
+% Consolidation-safe image helper (resolves team folder automatically if merged)
+\providecommand{\GroupDir}{}
+\providecommand{\TeamFig}[2][]{}
+\renewcommand{\TeamFig}[2][]{%
+  \includegraphics[#1]{\GroupDir#2}%
+}
+
+% Compact section heading on slides
+\providecommand{\SlideHeading}[1]{}
+\renewcommand{\SlideHeading}[1]{%
+  \par\vspace{1pt}%
+  {\small\bfseries\color{jblue}#1}\par\vspace{1pt}%
+  {\color{rred}\hrule height 0.7pt}\vspace{3pt}%
+}
+
+% Visual card wrapper for figures
+\newtcolorbox{figcard}[1][]{%
+  enhanced, colback=cardbg, colframe=linegray, boxrule=0.6pt, arc=1.2mm,
+  left=5pt, right=5pt, top=5pt, bottom=5pt, #1
+}
+
+% Slide 1 Title Banner
+\providecommand{\MakeSlideOneBanner}{}
+\renewcommand{\MakeSlideOneBanner}{%
+  \begin{tcolorbox}[enhanced, colback=jblue, colframe=jblue, arc=1.2mm,
+    boxrule=0pt, left=7pt, right=7pt, top=4.5pt, bottom=4.5pt, after skip=5pt]
+    \begin{tabular}{@{}p{0.985\linewidth}@{}}
+      {\colorbox{rred}{\strut\hspace{4pt}\textbf{\scriptsize\color{white}\GroupID}\hspace{4pt}}\hspace{6pt}%
+       \textbf{\large\color{white}\ProjectTitle}}\\[2.5pt]
+      {\scriptsize\color{white!90!jblue}\TeamMembers \hfill \texttt{\RepoURL}}
+    \end{tabular}
+  \end{tcolorbox}%
+}
+
+% Slide 2 Compact Header
+\providecommand{\MakeSlideTwoBanner}{}
+\renewcommand{\MakeSlideTwoBanner}{%
+  \begin{tcolorbox}[enhanced, colback=jblue, colframe=jblue, arc=1.2mm,
+    boxrule=0pt, left=7pt, right=7pt, top=3.5pt, bottom=3.5pt, after skip=4pt]
+    {\colorbox{rred}{\strut\hspace{4pt}\textbf{\scriptsize\color{white}\GroupID}\hspace{4pt}}\hspace{6pt}%
+     \textbf{\normalsize\color{white}\ShortTitle}%
+     \hfill{\footnotesize\color{rred!35!white}\textbf{Design, Controlled Ablation \& Results}}}
+  \end{tcolorbox}%
+}
+
+% Bottom Takeaway Strip for Slide 2
+\providecommand{\TakeawayBar}[2]{}
+\renewcommand{\TakeawayBar}[2]{%
+  \vspace{3pt}%
+  \begin{tcolorbox}[enhanced, colback=rred!9!white, colframe=rred!85!black,
+    boxrule=0pt, borderline west={2.5pt}{0pt}{rred!90!black}, arc=0.8mm,
+    left=6pt, right=6pt, top=3pt, bottom=3pt, before skip=2pt, after skip=0pt]
+    {\scriptsize\color{jblue}\textbf{Main Takeaway:} #1 \quad\textcolor{rred}{\textbf{\textbar}}\quad \textbf{Scope / Next:} #2}
+  \end{tcolorbox}%
+}
+% ---------------------- END OF LOCKED PREAMBLE -------------------------------
+
+
+% =============================================================================
+% SECTION A: TEAM METADATA (EDIT THESE 5 DEFINITIONS)
+% =============================================================================
+\def\GroupID{G09}
+\def\ProjectTitle{Patient-Independent ECG Beat Classification}
+\def\ShortTitle{ECGBeats}
+\def\TeamMembers{\textbf{Michael Awad}, Priya Choudhary, Shruti Prakash, Dimitri Agogué, Luke Black}
+\def\RepoURL{github.com/MichaelAwad25/DS-6050-Group-9-Project}
+
+
+\begin{document}
+
+% =============================================================================
+% SECTION B: TWO-SLIDE DECK (EDIT CONTENT INSIDE SLIDE 1 AND SLIDE 2 ONLY)
+% =============================================================================
+
+% -----------------------------------------------------------------------------
+% SLIDE 1 (~2 min): Title Banner, Problem & RQs, Dataset Hygiene, Visual Hook
+% -----------------------------------------------------------------------------
+\begin{frame}[t]
+\vspace{-2pt}
+\MakeSlideOneBanner
+
+\begin{columns}[T, onlytextwidth]
+  % ---- LEFT COLUMN: Problem, RQs, Dataset & Split Hygiene ----
+  \begin{column}{0.46\textwidth}
+    \SlideHeading{Problem \& Research Questions}
+    {\scriptsize
+    \begin{itemize}\setlength{\itemsep}{1pt}
+      \item \textbf{Problem:} Patient-independent 4-class ECG; N = 90{,}075/100{,}665 beats hides S/F failure.
+      \item \textbf{RQ1:} Dampened weights / focal loss vs.\ ordinary and raw CE: better S/F recall, fewer N$\to$S alarms (raw 138.6$\times$, 31.25\% N$\to$S)?
+      \item \textbf{RQ2:} Causal RR intervals: higher S F1 ($\le 0.060$ unweighted) and fewer S$\to$N errors on new patients?
+      \item \textbf{RQ3:} NSTDB noise at 24/12/6\,dB: less degradation for CNN/hybrid under identical corruptions?
+    \end{itemize}}
+
+    \vspace{1pt}
+    \SlideHeading{Dataset \& Evaluation Hygiene}
+    \begin{itemize}\setlength{\itemsep}{3pt}
+      \item \textbf{Data:} MIT-BIH v1.0.0; 44 records (excl.\ 102/104/107/217); 100{,}665 one-second MLII windows @360\,Hz $\to$ N/S/V/F.
+      \item \textbf{Splits:} Patient-disjoint 60/20/20 = 59{,}731/21{,}955/18{,}979 beats (26/9/9 records); 201+202 grouped; frozen seed 42.
+      \item \textbf{Challenge:} N:F $\approx 112{:}1$; test support S\,=\,60, F\,=\,15 (one F beat shifts F recall $\approx 6.7$\,pp).
+    \end{itemize}
+  \end{column}
+
+  % ---- RIGHT COLUMN: Domain / Data Graphic ----
+  \begin{column}{0.51\textwidth}
+    \SlideHeading{Task \& Data Visual}
+    \begin{figcard}
+      \centering
+      \TeamFig[width=\linewidth, height=0.47\textheight, keepaspectratio]{figures/data_overview.png}
+      \par\vspace{3pt}
+      {\scriptsize\color{slate}\textbf{Visual takeaway:} V is morphologically distinct; S/F sit near N/V, so imbalance and missing rhythm context drive errors.}
+    \end{figcard}
+  \end{column}
+\end{columns}
+\end{frame}
+
+
+% -----------------------------------------------------------------------------
+% SLIDE 2 (~3 min): Experimental Design, Controlled Ablation & Results
+% -----------------------------------------------------------------------------
+\begin{frame}[t]
+\vspace{-2pt}
+\MakeSlideTwoBanner
+
+\begin{columns}[T, onlytextwidth]
+  % ---- LEFT COLUMN: Pipeline Design + Core Ablation Table ----
+  \begin{column}{0.48\textwidth}
+    \SlideHeading{Model \& Controlled Design}
+    % Compact editable pipeline strip (or replace with a small diagram via \TeamFig)
+    \begin{center}
+      \begin{tikzpicture}[
+        node distance=0.26cm,
+        box/.style={draw=jblue!75, fill=cardbg, rounded corners=1.2mm,
+                    inner sep=3.2pt, font=\scriptsize\bfseries, align=center},
+        arr/.style={-{Stealth[length=1.7mm]}, thick, color=rred}
+      ]
+        \node[box] (in)   {Input\\[-1pt]{\tiny\normalfont $x \in \mathbb{R}^{\dots}$}};
+        \node[box, right=of in]  (enc)  {Backbone\\[-1pt]{\tiny\normalfont CNN / ViT / GRU}};
+        \node[box, right=of enc, fill=rred!12, draw=rred!80!black] (mech) {Key Mechanism\\[-1pt]{\tiny\normalfont Ablated Factor}};
+        \node[box, right=of mech] (out)  {Output \& Loss\\[-1pt]{\tiny\normalfont Metric / $\mathcal{L}$}};
+        \draw[arr] (in) -- (enc);
+        \draw[arr] (enc) -- (mech);
+        \draw[arr] (mech) -- (out);
+      \end{tikzpicture}
+    \end{center}
+    \vspace{-2pt}
+    \begin{itemize}\setlength{\itemsep}{2pt}
+      \item \textbf{Controls:} Matched splits, preprocessing, budget, and 3 seeds; checkpoints \& thresholds selected strictly on \textbf{Val}.
+      \item \textbf{Efficiency:} Params ($\text{X.X}\,\text{M}$), train time ($\text{X}$ min), latency ($\text{X.X}$ ms).
+    \end{itemize}
+
+    \vspace{3pt}
+    \SlideHeading{Core Ablation \& Test Results (Mean $\pm$ SD)}
+    {\scriptsize
+    \centering
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabular}{@{}lccc@{}}
+      \toprule
+      \textbf{Configuration} & \textbf{Primary $\uparrow$} & \textbf{Secondary} & \textbf{Cost} \\
+      \midrule
+      Baseline (e.g., No Aug / CV) & $0.\text{XX} \pm 0.\text{XX}$ & $0.\text{XX}$ & $1.0\times$ \\
+      Ablation 1 (Factor A only)   & $0.\text{XX} \pm 0.\text{XX}$ & $0.\text{XX}$ & $1.0\times$ \\
+      Ablation 2 (Factor B only)   & $0.\text{XX} \pm 0.\text{XX}$ & $0.\text{XX}$ & $1.2\times$ \\
+      \rowcolor{rred!12}
+      \textbf{Proposed / Best}     & $\mathbf{0.\text{XX} \pm 0.\text{XX}}$ & $\mathbf{0.\text{XX}}$ & $1.2\times$ \\
+      \bottomrule
+    \end{tabular}\par}
+  \end{column}
+
+  % ---- RIGHT COLUMN: Diagnostic Result / Mechanism Figure ----
+  \begin{column}{0.49\textwidth}
+    \SlideHeading{Mechanism \& Error Analysis}
+    \begin{figcard}
+      \centering
+      % -----------------------------------------------------------------------
+      % TODO: Uncomment \TeamFig below with your result plot (large readable
+      % fonts, no raw W&B screenshots!) and delete the placeholder \parbox.
+      % -----------------------------------------------------------------------
+      % \TeamFig[width=\linewidth, height=0.45\textheight, keepaspectratio]{figures/results_diagnostic.png}
+      \parbox[c][0.43\textheight][c]{0.96\linewidth}{%
+        \centering\color{slate}
+        \textbf{\small [Replace with Diagnostic Result Plot]}\\[6pt]
+        {\scriptsize Explain \emph{why} your results behave as they do:}\\[4pt]
+        {\scriptsize $\bullet$ Subgroup / weather / region / role error breakdown}\\
+        {\scriptsize $\bullet$ Fixed-specificity PR/ROC or accuracy--fairness frontier}\\
+        {\scriptsize $\bullet$ Corruption-severity curve or Grad-CAM failure cases}
+      }
+      \par\vspace{3pt}
+      {\scriptsize\color{slate}\textbf{Diagnostic insight:} State the mechanism revealed by this figure (including why any negative result or failure mode occurs).}
+    \end{figcard}
+  \end{column}
+\end{columns}
+
+\TakeawayBar{Quantified 1-sentence answer to RQ1/RQ2 (e.g., $+X.X$\,pp macro-F1 at $90\%$ specificity via mechanism Y).}{Key limitation of dataset/protocol + sharpest post-semester step.}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,412 @@
+% DS6050 Group 09: final report revision; pending runs are labeled.
+\documentclass[10pt]{article}
+\pdfobjcompresslevel=0
+
+\usepackage{arxiv}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+
+\renewcommand{\ttdefault}{lmtt}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsmath,amsfonts}
+\usepackage[expansion=false]{microtype}
+\usepackage{graphicx}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{doi}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{geometry}
+\usepackage{placeins}
+
+% -------------------------------------------------
+% Compact page layout
+% -------------------------------------------------
+\geometry{
+    letterpaper,
+    top=0.65in,
+    bottom=0.65in,
+    left=0.75in,
+    right=1.1in
+}
+
+% Reduce paragraph spacing
+\setlength{\parindent}{1em}
+\setlength{\parskip}{2pt}
+
+% Reduce section spacing
+\titlespacing*{\section}
+    {0pt}{8pt}{4pt}
+
+\titlespacing*{\subsection}
+    {0pt}{5pt}{2pt}
+
+% Smaller section headings
+\titleformat{\section}
+    {\normalfont\large\bfseries}
+    {\thesection}{0.5em}{}
+
+\titleformat{\subsection}
+    {\normalfont\normalsize\bfseries}
+    {\thesubsection}{0.5em}{}
+
+
+% Reduce list spacing
+\setlist{nosep,leftmargin=*}
+
+
+\renewcommand{\headeright}{DS6050 Fall 2026, Group 09}
+\renewcommand{\shorttitle}{ECGBeats}
+
+
+\begin{document}
+
+% ============================================
+% Compact academic title block
+% ============================================
+
+\begin{center}
+
+    {\small\bfseries
+    DS6050 -- FALL 2026 \quad | \quad GROUP 09
+    \par}
+
+    \vspace{0.65em}
+
+    {\Large\bfseries
+    Patient-Independent ECG Beat Classification\\[2pt]
+    with a Lightweight CNN--Transformer:\\[2pt]
+    Effects of Class Imbalance and Noise Augmentation
+    \par}
+
+    \vspace{0.8em}
+
+    {\normalsize
+    Priya Choudhary, Shruti Prakash, Dimitri Agogué,
+    Luke Black, Michael Awad
+    \par}
+
+    \vspace{0.35em}
+
+    {\small\itshape
+    School of Data Science, University of Virginia
+    \par}
+
+\end{center}
+
+\vspace{0.5em}
+
+% ============================================
+% Abstract
+% ============================================
+
+\begin{center}
+    {\normalsize\bfseries Abstract}
+\end{center}
+
+\vspace{0.15em}
+
+\noindent
+We compare a compact CNN and a CNN--Transformer on four-class ECG beat classification using patient-separated MIT-BIH partitions. In the seed-42 validation runs, raw inverse-frequency weighting improved fusion-beat recall for both models but caused the hybrid to label 31.25\% of non-ectopic beats as supraventricular. Unweighted supraventricular F1 was at most 0.060. These results motivate controlled comparisons of dampened weighting and focal loss, RR-interval context, and noise augmentation. Those comparisons and the final test evaluation remain pending.
+
+\vspace{0.65em}
+
+\noindent
+{\small
+\textbf{Keywords:}
+ECG beat classification;
+patient-independent evaluation;
+self-attention;
+class imbalance;
+noise robustness.
+}
+
+\vspace{0.65em}
+
+% ============================================
+% Main paper
+% ============================================
+
+
+% =====================================================================
+\section{Introduction}
+An ECG beat classifier assigns a waveform segment to a heartbeat category. The important question is whether it recognizes a beat from an \emph{unfamiliar patient}, not another beat from a patient seen in training. Patient variation, unequal class frequencies and recording artifacts make this hard, and recent work addresses it with convolutional feature extraction, attention and modified objectives~\cite{hu2021robust,li2022interpatient,ran2024arrhythmia}. When several such components are introduced at once, a better score does not reveal which one produced the gain; a controlled, one-change-at-a-time comparison is needed before recommending the more complex pipeline.
+ 
+The task is supervised four-class classification of annotated beats into non-ectopic (N), supraventricular ectopic (S), ventricular ectopic (V) and fusion (F) groups. Reference beat locations are given, so we evaluate classification after localization, not end-to-end detection. The architecture is not claimed to be novel: a smaller CNN that matches the hybrid, or beats it under noise, is an equally useful outcome. The project exercises convolutional representation learning, attention, regularization, optimization and rigorous evaluation in one manageable study.
+
+% =====================================================================
+\paragraph{Research questions.}
+\begin{enumerate}
+\item Can dampened weights or focal loss improve S and F recall while limiting N-to-S false alarms relative to ordinary and raw inverse-frequency cross-entropy?
+\item Does adding RR-interval context to the same waveform improve S-class F1 and reduce S-to-N errors on unseen patients?
+\item Does NSTDB augmentation reduce degradation at 24, 12 and 6 dB for both architectures under identical evaluation corruptions?
+\end{enumerate}
+
+\section{Dataset}
+\textbf{Source and version.} MIT-BIH Arrhythmia Database v1.0.0~\cite{moody2005mitdb,moody2001impact}, hosted on PhysioNet~\cite{pollard2026physionet}: \url{https://physionet.org/content/mitdb/1.0.0/} (DOI \href{https://doi.org/10.13026/C2F305}{10.13026/C2F305}; ODC Attribution License v1.0; 73.5\,MB). It holds 48 half-hour two-channel recordings from 47 subjects (records 201 and 202 share a subject) at 360\,Hz, with about 110{,}000 reference beat annotations, and is linked from \texttt{awesome-public-datasets} (TimeSeries, ``Heart Rate Time Series from MIT'').
+ 
+\textbf{Labels and exclusions.} Beat symbols map to N $\{$N, L, R, e, j$\}$, S $\{$A, a, J, S$\}$, V $\{$V, E$\}$ and F $\{$F$\}$, following prior work~\cite{dechazal2004automatic,ran2024arrhythmia}. Paced records 102, 104, 107 and 217 are excluded by a predeclared rule, and paced, unclassifiable and non-beat annotations are not reassigned to N; this is a four-class AAMI-derived task, not a claim of standard compliance. The MLII lead is chosen by header signal name, which handles the reversed channel order of record 114. Table~\ref{tab:split} reports the retained counts. The record-level manifest and exclusion log should accompany the final runs.
+ 
+\textbf{Noise source.} The planned augmentation and robustness tests will use the raw baseline-wander, muscle-artifact and electrode-motion signals of the MIT-BIH Noise Stress Test Database v1.0.0~\cite{moody1984noise}.
+
+% =====================================================================
+\section{Literature Review}
+
+\subsection{MIT-BIH Database and Annotations}
+In June 2001, the two creators of the database, G. B. Moody and R. G. Mark, published "The impact of the MIT-BIH Arrhythmia Database" in IEEE Engineering in Medicine and Biology Magazine, examining the history of the database, its widespread use, and the limitations that have been presented over time. The authors note that during the 1960s and 1970s, each group would have to collect their own ECG data, so this dataset allowed for an objective comparison between groups' algorithms for the first time. They state that the database has been used "at about 500 sites worldwide since 1980" ~\citep[p.~45]{moody2001impact}, giving the authors multiple records to examine the database's successes and failures. They emphasized the beat-level annotations done by initially running a simple slope-sensitive QRS detector then having two cardiologists manually review each beat. They also acknowledge that the tools used to create the database are out of date, even in 2001 when this writing was published. The free distribution of this dataset allowed for the rapid development of arrhythmia detectors, but the models were trained on data collected using out-of-date methods and a limited sample size of patients from the same hospital. For this project, these limitations can be specifically acknowledged with methods such as using stratified sampling and the proper evaluation metrics for the class imbalance and splitting the data based on patient rather than randomly across all heartbeats for the low number of patients.
+
+
+\subsection{Patient-Independent ECG Classification} 
+
+\citet{dechazal2004automatic} investigated methods for automatically identifying different heartbeat types using ECG recordings. The researchers utilized 44 non-paced recordings from the MIT-BIH Arrhythmia Database and developed statistical classifiers using ECG waveform morphology and heartbeat interval features to distinguish between five heartbeat categories. Their approach evaluated classification performance on an independent set of recordings to examine how effectively the models generalized beyond the development data. The study reported a sensitivity of 75.9\% for supraventricular ectopic beats and 77.7\% for ventricular ectopic beats, demonstrating the challenges associated with accurately recognizing abnormal heartbeat patterns. This research is directly relevant to our project because it uses the same MIT-BIH Arrhythmia Database and demonstrates how ECG recordings can be analyzed to identify and classify different heartbeat patterns. The study also highlights the challenges of distinguishing between certain abnormal heartbeat categories, particularly when some heartbeat types are less common or share similar characteristics. Additionally, the researchers' use of independent evaluation recordings emphasizes the importance of assessing whether classification models can generalize beyond the data used during development. 
+
+\subsection{Compact Patient-Specific CNNs}
+\citet{kiranyaz2016realtime} replaced the usual pipeline of hand-crafted features and a separate classifier with a single compact 1-D CNN that learns feature extraction and classification jointly from the raw ECG. Its low computational cost makes real-time monitoring on wearable hardware plausible. The design is \emph{patient-specific}: a separate network is trained for each patient on a common set of representative beats plus annotated beats from the first minutes of that patient's own recording, and then tested on the rest of the same recording. This protocol explains much of the strength of the reported ventricular and supraventricular ectopic beat detection, and it is also the study's main limitation for our purposes. Deployment needs expert-labeled beats from every new patient, and because training and test beats come from the same individual, the results do not measure generalization to unseen patients. They are therefore not comparable to inter-patient benchmarks such as the DS1/DS2 protocol~\citep{dechazal2004automatic}. The study's lasting contribution is to show that a shallow, low-cost 1-D CNN can learn discriminative beat morphology without manual feature engineering. We adopt that lesson in our compact CNN baseline and in reporting parameter count and latency, but we evaluate strictly on patients absent from training and require no per-patient labels.
+
+\subsection{Hybrid CNN--Transformer Models}
+
+In 2024, \citet{zhou2024heartbeat} published ``Heartbeat classification method combining multi-branch convolutional neural networks and transformer,'' investigating whether combining these methods could improve the automatic classification of ECG heartbeats. The researchers used the MIT-BIH Arrhythmia Database to classify beats into five categories. Their approach combines multiple CNN branches with a Transformer to capture different characteristics of the ECG signal. The CNN component extracts waveform features and incorporates RR intervals, which describe the time between consecutive heartbeats. The Transformer processes a time-frequency representation of the signal created using the short-time Fourier transform. A fusion module then combines the information from these components to make the final classification. The researchers evaluated the model through three experiments: one intra-patient experiment and two inter-patient experiments. The intra-patient setting includes heartbeats from the same patients in training and testing, while the inter-patient settings separate training and testing recordings to examine performance beyond the development data. The model achieved an overall accuracy of 99.5\% in the intra-patient experiment and 98.8\% and 97.2\% in the two inter-patient experiments. The study also examined sensitivity and specificity for supraventricular and ventricular ectopic beats. In the intra-patient experiment, sensitivity was 92.4\% for supraventricular ectopic beats and 98.2\% for ventricular ectopic beats, with specificity of 99.9\% for both. Despite these results, the authors acknowledge that abnormal heartbeats remain difficult to learn because they occur less frequently than normal beats, even when data augmentation is used. They also identify the database's small sample of 47 subjects as a limitation and recommend further investigation using larger databases with more abnormal heartbeat examples before clinical use.
+
+% =====================================================================
+\section{Methods}
+\label{sec:methods}
+\subsection{Completed validation protocol}
+Using the named MLII lead and one-second windows around the reference annotations, preprocessing produced 100{,}665 beat windows from 44 records. Patient groups were assigned using an approximate 60/20/20 training, validation and test target
+(Table~\ref{tab:split}); records 201 and 202 were kept together, and the split
+seed (42) was fixed in advance rather than selected using labels. The mean and
+standard deviation used for z-score normalization were computed from training
+windows only.
+
+Both models share the same three-block convolutional backbone (32, 64 and 128
+filters, kernel sizes 11, 5 and 3, each followed by batch normalization, ReLU and
+max-pooling) and the same linear classification head. The hybrid inserts a
+learned positional embedding and one Transformer encoder layer (four heads,
+$d_{\text{model}}=128$) between the backbone and the head. Both were trained
+with Adam (learning rate $10^{-3}$, decayed by 10$\times$ every five epochs),
+batch size 256, ten epochs and dropout 0.2. For each run we selected the checkpoint with the highest validation macro-F1. We compared ordinary cross-entropy
+with cross-entropy weighted by inverse training-class frequency, $w_c=n/(4n_c)$, where $n$ is the training beat count and $n_c$ is the training count for class $c$
+(weights $0.27$, $12.95$, $4.95$ and $37.52$ for N, S, V and F). Weighting is
+applied to the training loss only; validation loss and all reported metrics are
+unweighted.
+
+\subsection{Final comparisons and evaluation plan}
+\label{sec:studyplan}
+The following experiments are planned. Keep the patient manifest fixed, document the record IDs and exclusion counts, and make all configuration choices on validation. The current results use seed 42; repeat finalized configurations with seeds 42, 43 and 44 before evaluating the held-out cohort. Report mean and standard deviation across seeds separately from test uncertainty. Report N/S/V/F supports, per-class precision, recall and F1, macro-F1, balanced accuracy, and confusion matrices. Use a patient-level bootstrap for macro-F1 and state how resamples with missing classes are handled; beat-level Wilson recall intervals may be shown as descriptive intervals, with their independence assumption noted.
+
+\textbf{RQ1: Loss and optimization.} Compare ordinary CE, raw inverse-frequency CE, square-root inverse-frequency CE ($w_c\propto n_c^{-1/2}$), and focal loss with $\gamma=2$~\cite{lin2017focal}. The F:N class-weight multiplier falls from 138.6 to 11.8 with square-root weighting. Hold the learning rate fixed in the loss comparison; separately test $3\times10^{-4}$ against $10^{-3}$ for the same objective and model. Compare S/F recall and precision, macro-F1, and the fraction of true N beats predicted as S. Freeze the selection rule on validation before the test run.
+
+\textbf{RQ2: RR context.} For a matched CNN/hybrid pair, compare waveform-only models against models with preceding RR, the previous RR interval and the ratio of preceding RR to its trailing within-record mean appended before the final classifier. Use only earlier beat timestamps, document initialization for the first beats, and fit feature scaling on training data. If post-RR is evaluated separately, label it as a delayed, offline feature. Compare S F1 and the S-to-N error rate at the same checkpoint-selection rule.
+
+\textbf{RQ3: Noise.} Within each architecture and fixed loss setting, compare clean training against NSTDB-augmented training~\cite{moody1984noise}. Use disjoint noise intervals for training, validation and test, apply identical fixed evaluation corruptions to all compared models at 24, 12 and 6 dB, and report the change from clean macro-F1 and minority recall. Log the source, interval, scale and seed for each corruption. Keep the four-class test cohort locked until these choices are final; verify that prior exploratory runs did not inform decisions for these patients.
+
+\section{Preliminary Results and Error Analysis}
+
+This section reports first results for the compact 1-D CNN and the matched
+CNN--Transformer under the approved four-class protocol (44 records, MLII lead,
+one-second windows). All figures below are \emph{validation} results from a single training run
+(seed~42) per configuration, with the checkpoint chosen by maximum validation
+macro-F1. The held-out test patients were not evaluated, and no model selection
+used them.
+
+\subsection{Experimental setup}
+
+\begin{table}[!htbp]
+\centering
+\caption{Patient-separated partitions. The test split was not evaluated here.}
+\label{tab:split}
+\footnotesize
+\begin{tabular}{lrrrrrr}
+\toprule
+Split & Records & Beats & N & S & V & F \\
+\midrule
+Train      & 26 & 59{,}731 & 55{,}165 & 1{,}153 & 3{,}015 & 398 \\
+Validation &  9 & 21{,}955 & 17{,}569 & 1{,}567 & 2{,}430 & 389 \\
+Test       &  9 & 18{,}979 & 17{,}341 &    60 & 1{,}563 &  15 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Task performance}
+
+Table~\ref{tab:summary} summarizes validation performance and
+Table~\ref{tab:perclass} gives per-class recall, precision and F1. With
+unweighted cross-entropy, both models classify the majority class (N, F1
+$\approx$0.89) and ventricular beats (V, F1 $\approx$0.65) reasonably well but
+essentially ignore the two rarest classes. The CNN correctly identifies no S beats (all three S predictions are false positives) and predicts no F beats. The
+hybrid recovers only 52 of 1{,}567 S beats and no F beats, so macro-F1 is
+0.385 and 0.399 respectively. Overall accuracy of about 82\% therefore overstates
+performance, as macro-F1 and balanced accuracy show.
+
+Class weighting moves both models off zero for F: recall rises to 0.20 for the
+CNN and 0.29 for the hybrid, and macro-F1 increases to 0.432 and 0.441. The
+improvement comes from F; S remains poorly recognized (F1 0.02 and 0.05).
+The gains also carry costs. The weighted hybrid assigns 5{,}490 normal beats to S
+(31\% of N), reducing N recall from 0.90 to 0.67 and S precision to 0.03, and
+its balanced accuracy is lower than the unweighted hybrid's even though macro-F1
+is higher. The weighted CNN keeps N recall at 0.85 and V recall at 0.91 but
+recovers only 79 of 389 F beats.
+
+\begin{table}[!htbp]
+\centering
+\caption{Validation performance at the best-macro-F1 epoch (single run,
+seed~42). Weighted = inverse-frequency class weights in the training loss.}
+\label{tab:summary}
+\footnotesize
+\begin{tabular}{llcccc}
+\toprule
+Model & Loss & Best epoch & Macro-F1 & Bal.\ acc. & Accuracy \\
+\midrule
+CNN             & Unweighted & 3 & 0.385 & 0.440 & 0.818 \\
+CNN--Transformer & Unweighted & 9 & 0.399 & 0.446 & 0.815 \\
+CNN             & Weighted   & 2 & 0.432 & 0.493 & 0.782 \\
+CNN--Transformer & Weighted   & 4 & 0.441 & 0.409 & 0.611 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Per-class validation recall / precision / F1 at the best epoch.
+Support: N 17{,}569, S 1{,}567, V 2{,}430, F 389.}
+\label{tab:perclass}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\toprule
+ & CNN & CNN--Tr. & CNN (wtd.) & CNN--Tr. (wtd.) \\
+\midrule
+N & .90/.88/.89 & .90/.89/.89 & .85/.90/.87 & .67/.85/.75 \\
+S & .00/.00/.00 & .03/.30/.06 & .01/.03/.02 & .12/.03/.05 \\
+V & .86/.52/.65 & .85/.52/.64 & .91/.54/.68 & .56/.87/.68 \\
+F & .00/.00/.00 & .00/.00/.00 & .20/.13/.16 & .29/.28/.28 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Training behavior}
+
+Figure~\ref{fig:curves} shows training and validation curves for the unweighted
+runs. Training loss decreases steadily for both models, and training accuracy
+reaches 97.6\% (CNN) and 99.1\% (hybrid). Validation behavior differs: the CNN's
+validation loss stays between 0.56 and 0.72, whereas the hybrid's rises from
+0.76 to 1.21 while its training loss falls from 0.17 to 0.03, a sign of
+overfitting to the training patients. Validation macro-F1 is noisy in both
+models (CNN 0.36--0.39; hybrid 0.31--0.40), and the hybrid's value at epoch two
+(0.314) shows that the selected epoch is sensitive to single-epoch fluctuations.
+With class weighting (Figure~\ref{fig:curves-weighted}) this instability grows:
+the weighted hybrid peaks at 0.441 at epoch four and falls to 0.336 by epoch ten
+while its validation loss climbs to 1.58, and the weighted CNN swings between
+0.30 and 0.43. Part of the gap between training accuracy (97--99\%) and
+validation accuracy (about 81\%) reflects a distribution shift between patient
+groups rather than overfitting alone: S and V beats make up 7.1\% and 11.1\% of
+the validation split but only 1.9\% and 5.0\% of training.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/comparison.png}
+\caption{Training loss, validation loss and validation macro-F1 per epoch,
+unweighted cross-entropy (single run, seed~42).}
+\label{fig:curves}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/comparison_weighted.png}
+\caption{As Figure~\ref{fig:curves} with inverse-frequency class weights in the
+training loss. Training loss is weighted and is not comparable with
+Figure~\ref{fig:curves}; validation loss remains unweighted.}
+\label{fig:curves-weighted}
+\end{figure}
+
+\subsection{Error analysis}
+Figure~\ref{fig:confusion} shows where each configuration fails. Without
+weighting, S beats are absorbed into N (93\% for the CNN, 90\% for the hybrid)
+and F beats into N (69\%, 80\%) or V (31\%, 20\%), so the minority-class
+columns are almost empty. Weighting redistributes errors rather than removing
+them: F beats move from the N column to V (52\% for the weighted CNN) and a
+fifth to a third are now recognized, while S beats still fall mostly into N
+(92\% and 84\%). The weighted hybrid also misclassifies 22\% of V beats as N
+and 17\% as S. Two explanations are plausible but untested: S and F beats are
+morphologically close to N and V, respectively, which a short window around the
+annotation cannot always resolve; and the small number of S and F training
+beats (1{,}153 and 398) drawn from few patients limits generalization to unseen
+patients. Neither has been isolated by an experiment, so we treat them as
+hypotheses to test, for example with RR-interval features or balanced sampling.
+
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.76\linewidth]{figures/confusion_matrices.png}
+\caption{Best-epoch validation confusion matrices. Cells show counts and
+row-normalized percentages (rows are true classes).}
+\label{fig:confusion}
+\end{figure}
+
+\subsection{Computational cost}
+
+Table~\ref{tab:efficiency} reports model size and cost. The hybrid has 4.8$\times$
+the parameters of the CNN (174{,}372 versus 36{,}132), 2.4$\times$ the
+multiply--accumulate operations, 1.6$\times$ the peak training memory and about
+1.4$\times$ the training time. Single-beat model inference stays below 1.3 ms on the reported devices. This benchmark excludes waveform filtering, beat localization and any wait for a future beat; it does not measure end-to-end latency.
+
+\begin{table}[t]
+\centering
+\caption{Computational cost (one run). Latency: batch size~1, float32, mean over
+100 repetitions after warm-up. MACs are half the counted FLOPs and include only
+matrix multiplication, convolution and attention. Training time covers ten
+epochs including validation evaluation (NVIDIA RTX 2000 Ada Laptop GPU).}
+\label{tab:efficiency}
+\footnotesize
+\begin{tabular}{lrr}
+\toprule
+ & CNN & CNN--Transformer \\
+\midrule
+Parameters                    & 36{,}132 & 174{,}372 \\
+MACs per beat                 & 4.18\,M  & 10.08\,M \\
+Training time, 10 epochs (s)  & 33.9     & 47.0 \\
+Peak GPU memory (MB)          & 152      & 245 \\
+Inference latency, GPU (ms)   & 0.72     & 1.20 \\
+Inference latency, CPU (ms)   & 0.57     & 0.69 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+% =====================================================================
+\section{Discussion}
+The single-seed validation evidence shows a trade-off between rare-class sensitivity and false alarms. Raw weighting improved F recall in both models, but the weighted hybrid sent 5,490 normal beats to S, with S precision below 3\%. Its macro-F1 gain therefore does not establish an operational advantage. The weighted CNN achieved the best balanced accuracy in these runs. Timing cues may explain some S-to-N errors, but the current experiments do not isolate that mechanism from training support or patient differences.
+
+The test partition contains 60 S and 15 F beats. One additional correct F prediction changes F recall by 6.7 percentage points, so report counts and uncertainty alongside point estimates. Reference beat annotations provide localization; the study does not evaluate end-to-end detection or clinical performance. The final scope excludes STFT branches, secondary leads, depth sweeps, QRS detection, DS1/DS2 repartitioning and external cohorts.
+
+\section{Member Contributions}
+\subsection{Priya Choudhary}
+I developed the ECG data preprocessing pipeline for the MIT-BIH Arrhythmia Database, including signal filtering, heartbeat segmentation, and class labeling. I implemented patient-independent training, validation, and test splits to prevent data leakage, along with normalization using training-set statistics. I worked with Michael and Luke to complete the code for the baseline 1-D CNN model, training curves, and performance metrics. I also analyzed the confusion matrix to identify classification errors, particularly for minority heartbeat classes. Additionally, I contributed to the project's literature review and organized the preprocessing scripts and documentation in our GitHub repository.
+
+\subsection{Shruti Prakash}
+Shruti contributed to the literature review by summarizing the study by de Chazal et al. and explaining its relevance to patient-independent ECG beat classification. She also drafted the milestone Next Steps section, connecting the preliminary results to planned experiments on minority-class recognition, the CNN-Transformer comparison, and noise augmentation.
+
+\subsection{Dimitri Agogué}
+Implemented the computational-cost measurements in the training code: per-epoch and total training time, peak GPU memory, parameter count, FLOPs/MACs, and batch-one inference latency on GPU and CPU. Added optional inverse-frequency class weighting to the training loss. Produced the training/validation curves, model-comparison plots and confusion matrices, and wrote Preliminary Results and Error Analysis, including the analysis of task and efficiency results. Also wrote part of the literature review (Section 3.3).
+
+\subsection{Luke Black}
+I provided an early demo of the merit for the project's dataset, authored the Study Plan and Methods sections, and provided a set of code for the team to see the original idea and compare against the team effort for the benefits inherent within Peer Code Review, and finally provided feedback loops with my teammates for their respective sections.
+
+\subsection{Michael Awad}
+I kept the team on track by ensuring that everyone knew what they were responsible for and that they had proper support with a clear path forward for the milestone, including reviewing code and writing. I developed the baseline 1D-CNN pipeline, including training curves and evaluation metrics with support from the team for the resulting final code. I also wrote literature review 3.1 on "The impact of the MIT-BIH Arrhythmia Database".
+
+% =====================================================================
+\section{Code Repository Link}
+\url{https://github.com/MichaelAwad25/DS-6050-Group-9-Project.git}
+
+\section{Conclusion}
+In seed-42 validation, raw inverse-frequency weighting improved fusion-beat recall at a substantial false-alarm cost for the hybrid. Neither architecture reliably recognized S beats without rhythm context, and these runs do not show whether RR features will help. Dampened or focal losses, RR context and noise augmentation still require matched evaluation before a final test conclusion.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+
+
+\end{document}
