@@ -1,0 +1,12 @@
+{
+  "batch_size": 1,
+  "device": "cpu",
+  "mean_ms": 0.4040977996919537,
+  "median_ms": 0.4009509975730907,
+  "min_ms": 0.3592149951145984,
+  "p95_ms": 0.4529569505393738,
+  "precision": "float32",
+  "repetitions": 100,
+  "synchronization": "not needed",
+  "warmup": 10
+}

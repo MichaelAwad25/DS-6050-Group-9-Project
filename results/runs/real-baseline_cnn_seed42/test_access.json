@@ -1,0 +1,9 @@
+{
+  "accessed": true,
+  "checkpoint": "best_checkpoint.pt",
+  "checkpoint_epoch_number": 5,
+  "checkpoint_val_macro_f1": 0.3909230528284965,
+  "policy": "Test evaluation is an explicit final step using the restored best-validation-macro-F1 checkpoint.",
+  "prior_access_note": "Record any manual test access that occurred before this run; the code path cannot infer it.",
+  "timestamp": "2026-11-09T06:03:38.116065+00:00"
+}
