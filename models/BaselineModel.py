@@ -1,12 +1,5 @@
 """Train and evaluate matched four-class ECG heartbeat models.
 
-Loss: plain cross-entropy by default. With ``--class-weights`` the *training*
-loss is weighted by inverse class frequency, computed from the training labels
-only (weight_c = N_train / (num_classes * count_c)). Validation loss and every
-reported metric stay unweighted so runs remain comparable. Figures are named
-with the run tag, so use a distinct ``--run-tag`` (e.g. ``prelim_weighted``) for
-weighted runs.
-
 Models
 ------
 * ``cnn``    - Compact 1D CNN control.
@@ -24,7 +17,6 @@ Protocol fixes:
 from __future__ import annotations
 
 import argparse
-import copy
 import csv
 import json
 import random
@@ -41,7 +33,6 @@ import torch
 import torch.nn as nn
 import torch.optim as optim
 from torch.utils.data import DataLoader, Dataset
-from torch.utils.flop_counter import FlopCounterMode
 from tqdm import tqdm
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -385,21 +376,10 @@ def train_model(
     lr: float = 0.001,
     step_size: int = 5,
     gamma: float = 0.1,
-    class_weights=None,
 ):
-    """Train with a max-validation-macro-F1 checkpoint rule.
-
-    ``class_weights`` (optional tensor) weights the *training* loss only.
-    Validation loss always uses the unweighted criterion so it stays
-    comparable across runs.
-    """
+    """Train with a max-validation-macro-F1 checkpoint rule."""
     model = model.to(device)
     criterion = nn.CrossEntropyLoss()
-    train_criterion = (
-        nn.CrossEntropyLoss(weight=class_weights.to(device))
-        if class_weights is not None
-        else criterion
-    )
     optimizer = optim.Adam(filter(lambda p: p.requires_grad, model.parameters()), lr=lr)
     scheduler = optim.lr_scheduler.StepLR(optimizer, step_size=step_size, gamma=gamma)
 
@@ -412,30 +392,20 @@ def train_model(
         "val_macro_f1": [],
         "val_balanced_accuracy": [],
         "val_per_class": [],
-        "epoch_time_s": [],
     }
 
     best_f1 = -float("inf")
     best_epoch = -1
-    best_val_metrics = None
     checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
 
-    if device.type == "cuda":
-        torch.cuda.reset_peak_memory_stats(device)
-    train_start = time.perf_counter()
-
     for epoch in range(num_epochs):
-        epoch_start = time.perf_counter()
         print(f"\nEpoch {epoch + 1}/{num_epochs}")
         print("-" * 30)
 
         train_loss, train_acc = _run_epoch(
-            model, train_loader, train_criterion, device, optimizer=optimizer
+            model, train_loader, criterion, device, optimizer=optimizer
         )
         val_metrics, _, _, _ = evaluate(model, val_loader, criterion, device)
-        if device.type == "cuda":
-            torch.cuda.synchronize()
-        history["epoch_time_s"].append(time.perf_counter() - epoch_start)
 
         history["epoch"].append(epoch + 1)
         history["train_loss"].append(train_loss)
@@ -458,7 +428,6 @@ def train_model(
         if val_metrics["macro_f1"] > best_f1:
             best_f1 = val_metrics["macro_f1"]
             best_epoch = epoch
-            best_val_metrics = val_metrics
             torch.save(
                 {
                     "model_name": config["model"],
@@ -488,19 +457,7 @@ def train_model(
     model.load_state_dict(checkpoint["model_state_dict"])
     model.to(device)
 
-    efficiency = {
-        "total_train_time_s": time.perf_counter() - train_start,
-        "mean_epoch_time_s": float(np.mean(history["epoch_time_s"])),
-        "peak_gpu_memory_mb": (
-            torch.cuda.max_memory_allocated(device) / 2**20
-            if device.type == "cuda"
-            else None
-        ),
-        "device": str(device),
-        "epochs": num_epochs,
-        "note": "epoch time includes validation evaluation and checkpoint saving",
-    }
-    return history, best_epoch, best_f1, best_val_metrics, efficiency
+    return history, best_epoch, best_f1
 
 
 def plot_training_history(history: dict, title: str, output_path: Path) -> None:
@@ -546,7 +503,6 @@ def save_history(history: dict, run_dir: Path) -> None:
         "val_acc",
         "val_macro_f1",
         "val_balanced_accuracy",
-        "epoch_time_s",
     ]
     with open(run_dir / "history.csv", "w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=fieldnames)
@@ -599,26 +555,6 @@ def measure_latency(
         "median_ms": float(np.median(timings)),
         "p95_ms": float(np.percentile(timings, 95)),
         "min_ms": float(timings.min()),
-    }
-
-
-def measure_complexity(model) -> dict:
-    """Count forward-pass FLOPs for one beat on CPU.
-
-    Runs with grad enabled on purpose: in eval mode with grad disabled,
-    nn.TransformerEncoder takes a fused fast path that FlopCounterMode
-    cannot see, which would undercount the hybrid model.
-    """
-    cpu_model = copy.deepcopy(model).cpu().eval()
-    example = torch.zeros(1, 1, WINDOW_SIZE)
-    with FlopCounterMode(display=False) as counter:
-        cpu_model(example)
-    flops = int(counter.get_total_flops())
-    return {
-        "flops_per_inference": flops,
-        "macs_per_inference_approx": flops // 2,
-        "input_shape": [1, 1, WINDOW_SIZE],
-        "counted_ops": "matmul/convolution/attention only",
     }
 
 
@@ -773,14 +709,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--gamma", type=float, default=0.1)
     parser.add_argument("--dropout", type=float, default=0.2)
     parser.add_argument("--num-workers", type=int, default=0)
-    parser.add_argument(
-        "--class-weights",
-        action="store_true",
-        help=(
-            "Weight the training loss by inverse class frequency computed from "
-            "the training labels only. Validation loss stays unweighted."
-        ),
-    )
     parser.add_argument("--latency-repetitions", type=int, default=100)
     parser.add_argument(
         "--run-test",
@@ -877,14 +805,6 @@ def main() -> None:
             )
         run_dir.mkdir(parents=True, exist_ok=False)
 
-        class_weights = None
-        if args.class_weights:
-            train_counts = np.bincount(y_train, minlength=NUM_CLASSES).astype(np.float64)
-            class_weights = torch.tensor(
-                train_counts.sum() / (NUM_CLASSES * train_counts), dtype=torch.float32
-            )
-            print(f"Class weights (N,S,V,F): {class_weights.tolist()}")
-
         config = {
             "model": model_name,
             "num_classes": NUM_CLASSES,
@@ -896,15 +816,7 @@ def main() -> None:
             "optimizer": "Adam",
             "learning_rate": args.lr,
             "scheduler": f"StepLR(step_size={args.step_size}, gamma={args.gamma})",
-            "loss": (
-                "CrossEntropyLoss (training: inverse-frequency class weights; "
-                "validation: unweighted)"
-                if args.class_weights
-                else "CrossEntropyLoss"
-            ),
-            "class_weights": (
-                class_weights.tolist() if class_weights is not None else None
-            ),
+            "loss": "CrossEntropyLoss",
             "loss_aggregation": "example-weighted epoch mean",
             "dropout": args.dropout,
             "device": str(device),
@@ -943,7 +855,7 @@ def main() -> None:
         )
 
         checkpoint_path = run_dir / "best_checkpoint.pt"
-        history, best_epoch, best_f1, best_val_metrics, efficiency = train_model(
+        history, best_epoch, best_f1 = train_model(
             device,
             model,
             train_loader,
@@ -954,15 +866,13 @@ def main() -> None:
             lr=args.lr,
             step_size=args.step_size,
             gamma=args.gamma,
-            class_weights=class_weights,
         )
 
         save_history(history, run_dir)
-        write_json(run_dir / "val_metrics_best.json", best_val_metrics)
         plot_training_history(
             history,
             model_name,
-            figures_dir / f"training_history_{run_tag}_{model_name}_seed{args.seed}.png",
+            figures_dir / f"training_history_{model_name}_seed{args.seed}.png",
         )
 
         latency = measure_latency(
@@ -971,19 +881,6 @@ def main() -> None:
             repetitions=args.latency_repetitions,
         )
         write_json(run_dir / "latency.json", latency)
-
-        cpu_latency = measure_latency(
-            copy.deepcopy(model).cpu(),
-            torch.device("cpu"),
-            repetitions=args.latency_repetitions,
-        )
-        cpu_latency["torch_threads"] = torch.get_num_threads()
-        write_json(run_dir / "latency_cpu.json", cpu_latency)
-
-        write_json(
-            run_dir / "efficiency.json",
-            {**efficiency, **measure_complexity(model), "parameters": total_parameters},
-        )
 
         write_json(
             run_dir / "model_summary.json",
