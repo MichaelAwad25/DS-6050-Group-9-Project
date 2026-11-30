@@ -1,0 +1,9 @@
+{
+  "best_epoch": 4,
+  "best_epoch_number": 5,
+  "best_val_macro_f1": 0.42424914286437876,
+  "checkpoint": "best_checkpoint.pt",
+  "model": "cnn",
+  "parameters": 36132,
+  "trainable_parameters": 36132
+}

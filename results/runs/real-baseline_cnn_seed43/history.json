@@ -1,0 +1,468 @@
+{
+  "epoch": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "train_acc": [
+    93.61972844921398,
+    96.01044683665098,
+    96.5445078769818,
+    97.10870402303661,
+    97.32132393564481,
+    97.56742729905744,
+    97.63774254574676,
+    97.64946175352831,
+    97.63941671828698,
+    97.6628551338501
+  ],
+  "train_loss": [
+    0.25387785137168684,
+    0.14951483662180817,
+    0.13190890411238862,
+    0.11699512365023772,
+    0.10982612041683759,
+    0.09715955476072244,
+    0.09347054908302088,
+    0.09167444481538889,
+    0.09097525175811218,
+    0.09031387080980302
+  ],
+  "val_acc": [
+    84.88271464358917,
+    81.81279890685494,
+    82.19539968116602,
+    84.47734001366432,
+    86.84126622637213,
+    82.00409929401047,
+    81.80824413573218,
+    81.67160100204964,
+    81.68982008654065,
+    81.67160100204964
+  ],
+  "val_balanced_accuracy": [
+    0.40507434882849913,
+    0.42323137086530316,
+    0.4255791216618684,
+    0.3985853882782716,
+    0.42565108831530374,
+    0.4207341142773717,
+    0.4275689292467798,
+    0.42847180671965746,
+    0.41762464607123695,
+    0.43352491653921194
+  ],
+  "val_loss": [
+    0.5561801540854308,
+    0.6541014980167605,
+    0.6042535705844407,
+    0.6422050251990075,
+    0.623516131489892,
+    0.648895063880255,
+    0.6744537731151976,
+    0.6647340055696787,
+    0.6892234847801363,
+    0.6250274522677556
+  ],
+  "val_macro_f1": [
+    0.39634302670655586,
+    0.3800861387943607,
+    0.3843891292491406,
+    0.3939733337025086,
+    0.42424914286437876,
+    0.3832583032532375,
+    0.3841846471486722,
+    0.38342445806577796,
+    0.38064838375431453,
+    0.3857555811234329
+  ],
+  "val_per_class": [
+    [
+      {
+        "absent": false,
+        "class": "N",
+        "f1": 0.9161609108974703,
+        "precision": 0.8672530377751793,
+        "predicted": 19669,
+        "sensitivity": 0.9709146792646138,
+        "support": 17569
+      },
+      {
+        "absent": false,
+        "class": "S",
+        "f1": 0.0,
+        "precision": 0.0,
+        "predicted": 0,
+        "sensitivity": 0.0,
+        "support": 1567
+      },
+      {
+        "absent": false,
+        "class": "V",
+        "f1": 0.6692111959287531,
+        "precision": 0.6902887139107612,
+        "predicted": 2286,
+        "sensitivity": 0.6493827160493827,
+        "support": 2430
+      },
+      {
+        "absent": false,
+        "class": "F",
+        "f1": 0.0,
+        "precision": 0.0,
+        "predicted": 0,
+        "sensitivity": 0.0,
+        "support": 389
+      }
+    ],
+    [
+      {
+        "absent": false,
+        "class": "N",
+        "f1": 0.8952205882352942,
+        "precision": 0.8765203163348787,
+        "predicted": 18335,
+        "sensitivity": 0.9147361830496898,
+        "support": 17569
+      },
+      {
+        "absent": false,
+        "class": "S",
+        "f1": 0.0,
+        "precision": 0.0,
+        "predicted": 0,
+        "sensitivity": 0.0,
+        "support": 1567
+      },
+      {
+        "absent": false,
+        "class": "V",
+        "f1": 0.6251239669421488,
+        "precision": 0.5223756906077348,
+        "predicted": 3620,
+        "sensitivity": 0.7781893004115227,
+        "support": 2430
+      },
+      {
+        "absent": false,
+        "class": "F",
+        "f1": 0.0,
+        "precision": 0.0,
+        "predicted": 0,
+        "sensitivity": 0.0,
+        "support": 389
+      }
+    ],
+    [
+      {
+        "absent": false,
+        "class": "N",
+        "f1": 0.8968026889635824,
+        "precision": 0.875854584915898,
+        "predicted": 18430,
+        "sensitivity": 0.9187773919972679,
+        "support": 17569
+      },
+      {
+        "absent": false,
+        "class": "S",
+        "f1": 0.0,
+        "precision": 0.0,
+        "predicted": 12,
+        "sensitivity": 0.0,
+        "support": 1567
+      },
+      {
+        "absent": false,
+        "class": "V",
+        "f1": 0.6407538280329799,
+        "precision": 0.5419869057785368,
+        "predicted": 3513,
+        "sensitivity": 0.7835390946502058,
+        "support": 2430
+      },
+      {
+        "absent": false,
+        "class": "F",
+        "f1": 0.0,
+        "precision": 0.0,
+        "predicted": 0,
+        "sensitivity": 0.0,
+        "support": 389
+      }
+    ],
+    [
+      {
+        "absent": false,
+        "class": "N",
+        "f1": 0.9118111500682493,
+        "precision": 0.8605638072143074,
+        "predicted": 19794,
+        "sensitivity": 0.9695486368034606,
+        "support": 17569
+      },
+      {
+        "absent": false,
+        "class": "S",
+        "f1": 0.0,
+        "precision": 0.0,
+        "predicted": 0,
+        "sensitivity": 0.0,
+        "support": 1567
+      },
+      {
+        "absent": false,
+        "class": "V",
+        "f1": 0.6589670952277185,
+        "precision": 0.7003242241778601,
+        "predicted": 2159,
+        "sensitivity": 0.6222222222222222,
+        "support": 2430
+      },
+      {
+        "absent": false,
+        "class": "F",
+        "f1": 0.005115089514066496,
+        "precision": 0.5,
+        "predicted": 2,
+        "sensitivity": 0.002570694087403599,
+        "support": 389
+      }
+    ],
+    [
+      {
+        "absent": false,
+        "class": "N",
+        "f1": 0.9263703664109896,
+        "precision": 0.873186215235792,
+        "predicted": 19848,
+        "sensitivity": 0.9864534122602311,
+        "support": 17569
+      },
+      {
+        "absent": false,
+        "class": "S",
+        "f1": 0.0,
+        "precision": 0.0,
+        "predicted": 1,
+        "sensitivity": 0.0,
+        "support": 1567
+      },
+      {
+        "absent": false,
+        "class": "V",
+        "f1": 0.7655629139072848,
+        "precision": 0.8257142857142857,
+        "predicted": 2100,
+        "sensitivity": 0.7135802469135802,
+        "support": 2430
+      },
+      {
+        "absent": false,
+        "class": "F",
+        "f1": 0.005063291139240506,
+        "precision": 0.16666666666666666,
+        "predicted": 6,
+        "sensitivity": 0.002570694087403599,
+        "support": 389
+      }
+    ],
+    [
+      {
+        "absent": false,
+        "class": "N",
+        "f1": 0.8946858298025533,
+        "precision": 0.8712113040664438,
+        "predicted": 18542,
+        "sensitivity": 0.9194604132278446,
+        "support": 17569
+      },
+      {
+        "absent": false,
+        "class": "S",
+        "f1": 0.0,
+        "precision": 0.0,
+        "predicted": 2,
+        "sensitivity": 0.0,
+        "support": 1567
+      },
+      {
+        "absent": false,
+        "class": "V",
+        "f1": 0.6332191780821917,
+        "precision": 0.5422287390029326,
+        "predicted": 3410,
+        "sensitivity": 0.7609053497942386,
+        "support": 2430
+      },
+      {
+        "absent": false,
+        "class": "F",
+        "f1": 0.005128205128205128,
+        "precision": 1.0,
+        "predicted": 1,
+        "sensitivity": 0.002570694087403599,
+        "support": 389
+      }
+    ],
+    [
+      {
+        "absent": false,
+        "class": "N",
+        "f1": 0.8929188255613125,
+        "precision": 0.8744066779420591,
+        "predicted": 18329,
+        "sensitivity": 0.912231771870909,
+        "support": 17569
+      },
+      {
+        "absent": false,
+        "class": "S",
+        "f1": 0.0,
+        "precision": 0.0,
+        "predicted": 2,
+        "sensitivity": 0.0,
+        "support": 1567
+      },
+      {
+        "absent": false,
+        "class": "V",
+        "f1": 0.638691557905171,
+        "precision": 0.5335357438586806,
+        "predicted": 3623,
+        "sensitivity": 0.7954732510288066,
+        "support": 2430
+      },
+      {
+        "absent": false,
+        "class": "F",
+        "f1": 0.005128205128205128,
+        "precision": 1.0,
+        "predicted": 1,
+        "sensitivity": 0.002570694087403599,
+        "support": 389
+      }
+    ],
+    [
+      {
+        "absent": false,
+        "class": "N",
+        "f1": 0.8921762916236358,
+        "precision": 0.8753423156972286,
+        "predicted": 18258,
+        "sensitivity": 0.9096704422562468,
+        "support": 17569
+      },
+      {
+        "absent": false,
+        "class": "S",
+        "f1": 0.0,
+        "precision": 0.0,
+        "predicted": 4,
+        "sensitivity": 0.0,
+        "support": 1567
+      },
+      {
+        "absent": false,
+        "class": "V",
+        "f1": 0.6363933355112709,
+        "precision": 0.5276273022751896,
+        "predicted": 3692,
+        "sensitivity": 0.8016460905349794,
+        "support": 2430
+      },
+      {
+        "absent": false,
+        "class": "F",
+        "f1": 0.005128205128205128,
+        "precision": 1.0,
+        "predicted": 1,
+        "sensitivity": 0.002570694087403599,
+        "support": 389
+      }
+    ],
+    [
+      {
+        "absent": false,
+        "class": "N",
+        "f1": 0.8921441032315234,
+        "precision": 0.868690681622088,
+        "predicted": 18544,
+        "sensitivity": 0.9168990836131823,
+        "support": 17569
+      },
+      {
+        "absent": false,
+        "class": "S",
+        "f1": 0.0,
+        "precision": 0.0,
+        "predicted": 3,
+        "sensitivity": 0.0,
+        "support": 1567
+      },
+      {
+        "absent": false,
+        "class": "V",
+        "f1": 0.6253212266575296,
+        "precision": 0.535661872615204,
+        "predicted": 3407,
+        "sensitivity": 0.7510288065843621,
+        "support": 2430
+      },
+      {
+        "absent": false,
+        "class": "F",
+        "f1": 0.005128205128205128,
+        "precision": 1.0,
+        "predicted": 1,
+        "sensitivity": 0.002570694087403599,
+        "support": 389
+      }
+    ],
+    [
+      {
+        "absent": false,
+        "class": "N",
+        "f1": 0.8914327297153573,
+        "precision": 0.8769273127753304,
+        "predicted": 18160,
+        "sensitivity": 0.906426091411008,
+        "support": 17569
+      },
+      {
+        "absent": false,
+        "class": "S",
+        "f1": 0.0,
+        "precision": 0.0,
+        "predicted": 21,
+        "sensitivity": 0.0,
+        "support": 1567
+      },
+      {
+        "absent": false,
+        "class": "V",
+        "f1": 0.6464613896501693,
+        "precision": 0.531407368142062,
+        "predicted": 3773,
+        "sensitivity": 0.8251028806584362,
+        "support": 2430
+      },
+      {
+        "absent": false,
+        "class": "F",
+        "f1": 0.005128205128205128,
+        "precision": 1.0,
+        "predicted": 1,
+        "sensitivity": 0.002570694087403599,
+        "support": 389
+      }
+    ]
+  ]
+}
