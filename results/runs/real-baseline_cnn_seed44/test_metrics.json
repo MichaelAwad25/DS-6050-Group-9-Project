@@ -1,0 +1,75 @@
+{
+  "absent_classes": [],
+  "accuracy": 0.9538964118235945,
+  "balanced_accuracy": 0.3994009847187404,
+  "balanced_accuracy_convention": "fixed four classes; absent class recall = 0",
+  "confusion_matrix": [
+    [
+      17153,
+      0,
+      187,
+      1
+    ],
+    [
+      60,
+      0,
+      0,
+      0
+    ],
+    [
+      612,
+      0,
+      951,
+      0
+    ],
+    [
+      14,
+      0,
+      1,
+      0
+    ]
+  ],
+  "loss": 0.18062979190319994,
+  "macro_f1": 0.4197698397035191,
+  "macro_f1_convention": "fixed four classes; absent class F1 = 0",
+  "num_classes": 4,
+  "per_class": [
+    {
+      "absent": false,
+      "class": "N",
+      "f1": 0.9751563388288801,
+      "precision": 0.9615449296485229,
+      "predicted": 17839,
+      "sensitivity": 0.9891586413701632,
+      "support": 17341
+    },
+    {
+      "absent": false,
+      "class": "S",
+      "f1": 0.0,
+      "precision": 0.0,
+      "predicted": 0,
+      "sensitivity": 0.0,
+      "support": 60
+    },
+    {
+      "absent": false,
+      "class": "V",
+      "f1": 0.7039230199851962,
+      "precision": 0.8349429323968394,
+      "predicted": 1139,
+      "sensitivity": 0.6084452975047985,
+      "support": 1563
+    },
+    {
+      "absent": false,
+      "class": "F",
+      "f1": 0.0,
+      "precision": 0.0,
+      "predicted": 1,
+      "sensitivity": 0.0,
+      "support": 15
+    }
+  ],
+  "support": 18979
+}

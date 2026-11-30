@@ -1,0 +1,37 @@
+{
+  "batch_size": 256,
+  "checkpoint_rule": "maximum validation macro-F1; earlier checkpoint wins ties",
+  "class_names": [
+    "N",
+    "S",
+    "V",
+    "F"
+  ],
+  "device": "cpu",
+  "dropout": 0.2,
+  "epochs": 10,
+  "learning_rate": 0.001,
+  "loss": "CrossEntropyLoss",
+  "loss_aggregation": "example-weighted epoch mean",
+  "macro_f1_convention": "fixed four classes; absent class F1 = 0",
+  "model": "cnn",
+  "normalization_mean": -0.0009037628410520351,
+  "normalization_metadata_sha256": "6b5941a927d3559ec3d497c1b9b0c5bd8815792a3eed8d979f5739ed1f06e333",
+  "normalization_std": 0.33314682414530933,
+  "num_classes": 4,
+  "numpy_version": "2.5.3",
+  "optimizer": "Adam",
+  "parameter_count": 36132,
+  "precision": "float32",
+  "scheduler": "StepLR(step_size=5, gamma=0.1)",
+  "seed": 44,
+  "split_manifest_sha256": "d7c048240508e6b68048f1a0537680f30b3ed52ace23aab92dddecc972e9e7a0",
+  "split_selection": {
+    "label_informed": false,
+    "method": "fixed_seed_group_split",
+    "seed": 42
+  },
+  "torch_version": "2.7.0+cpu",
+  "trainable_parameter_count": 36132,
+  "window_size": 360
+}
