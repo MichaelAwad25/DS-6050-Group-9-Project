@@ -13,6 +13,10 @@ The pipeline implements the approved four-class protocol:
 - **One-second windows** are extracted: 144 samples before and 216 after each annotation, for 360 samples at 360 Hz.
 - **Paced, unclassifiable and non-beat annotations are excluded** (`/`, `f`, `Q`, and every symbol outside the mapping below).
 
+![Data overview: class imbalance and example MLII windows](figures/data_overview.png)
+
+*Figure 1 — Class imbalance and example MLII windows used in the four-class protocol.*
+
 The dataset is downloaded locally; raw ECG files and generated NumPy arrays should not be committed to Git.
 
 ## Repository layout
@@ -30,16 +34,15 @@ scripts/
   preprocess.py            # MLII filtering and four-class beat extraction
   split_data.py            # Frozen patient-separated 60/20/20 split
   normalize_data.py        # Training-only z-score normalization
-paper/
-  main.tex                 # Milestone I report source
-  arxiv.sty                # Report style file
-  references.bib           # Bibliography
-  DS6050_F26_G09_ECGBeats.pdf
-docs/
-  G09MileI_feedback.pdf    # Milestone I instructor feedback
+figures/
+  data_overview.png        # Visual summary used in README and deck
+ppt/
+  deck-G09.tex             # Two-slide deck source
+  deck-G09.pdf             # Compiled two-slide deck
+  figs/data_overview.png   # Local deck image
 results/
-  figures/                 # Training curves
-  runs/                    # Per-run configs, checkpoints and metrics (ignored by Git)
+  figures/                 # Training curves for the three CNN seeds
+  runs/                    # Per-run configs, checkpoints, metrics and predictions
 requirements.txt
 README.md
 ```
@@ -175,10 +178,38 @@ predictions.npz         # only with --run-test
 
 Training curves are written to `results/figures/`.
 
+## Three-seed CNN results
+
+The corrected four-class pipeline was run three times with the **same frozen seed-42 patient-separated split**. Only the model initialization and training shuffling changed (`--seed 42`, `43`, `44`). All three runs used the compact CNN with ordinary `CrossEntropyLoss()`, batch size 256, 10 epochs, Adam, StepLR, and the best-validation-macro-F1 checkpoint. The test split was evaluated explicitly with `--run-test` after each run.
+
+Test support is 18,979 beats: N = 17,341, S = 60, V = 1,563, F = 15. Because absent classes contribute zero, macro-F1 remains low even when accuracy is 94–95%.
+
+| Seed | Best epoch | Val macro-F1 | Test accuracy | Test macro-F1 | Test balanced accuracy | N F1 | S F1 | V F1 | F F1 |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 42 | 5 | 0.3909 | 0.9409 | 0.3850 | 0.3590 | 0.9684 | 0.0000 | 0.5714 | 0.0000 |
+| 43 | 5 | 0.4242 | 0.9398 | 0.3802 | 0.3529 | 0.9678 | 0.0000 | 0.5529 | 0.0000 |
+| 44 | 4 | 0.3941 | 0.9539 | 0.4198 | 0.3994 | 0.9752 | 0.0000 | 0.7039 | 0.0000 |
+
+Across the three seeds, test macro-F1 is **0.380–0.420** (mean ≈ 0.395). S and F F1 are zero in every seed; V F1 varies most (0.553–0.704). These are baseline diagnostics, not answers to the dampened-loss/focal, RR-interval, or NSTDB-noise research questions, which remain future work.
+
+### Training curves
+
+| Seed 42 | Seed 43 | Seed 44 |
+|:---:|:---:|:---:|
+| [![Seed 42 training history](results/figures/training_history_cnn_seed42.png)](results/figures/training_history_cnn_seed42.png) | [![Seed 43 training history](results/figures/training_history_cnn_seed43.png)](results/figures/training_history_cnn_seed43.png) | [![Seed 44 training history](results/figures/training_history_cnn_seed44.png)](results/figures/training_history_cnn_seed44.png) |
+
+### Run artifacts
+
+- [Seed 42 run](results/runs/real-baseline_cnn_seed42/): [config](results/runs/real-baseline_cnn_seed42/config.json), [history](results/runs/real-baseline_cnn_seed42/history.json), [test metrics](results/runs/real-baseline_cnn_seed42/test_metrics.json), [predictions](results/runs/real-baseline_cnn_seed42/predictions.npz)
+- [Seed 43 run](results/runs/real-baseline_cnn_seed43/): [config](results/runs/real-baseline_cnn_seed43/config.json), [history](results/runs/real-baseline_cnn_seed43/history.json), [test metrics](results/runs/real-baseline_cnn_seed43/test_metrics.json), [predictions](results/runs/real-baseline_cnn_seed43/predictions.npz)
+- [Seed 44 run](results/runs/real-baseline_cnn_seed44/): [config](results/runs/real-baseline_cnn_seed44/config.json), [history](results/runs/real-baseline_cnn_seed44/history.json), [test metrics](results/runs/real-baseline_cnn_seed44/test_metrics.json), [predictions](results/runs/real-baseline_cnn_seed44/predictions.npz)
+
+Each directory also contains `best_checkpoint.pt`, `model_summary.json`, `latency.json`, `test_access.json`, and `history.csv`. The hybrid model was only smoke-tested, not trained on the real data.
+
 ## Reporting notes
 
 - Re-run preprocessing, splitting and normalization after changing any protocol setting. The previous five-class, 252-sample results and split counts are obsolete and must not be reported as four-class results.
-- Do not reuse the old training-curve image as evidence for the revised protocol. Retrain and report the new curves, checkpoint epoch, per-class validation metrics and confusion matrix.
+- Use the three seed-specific curves in `results/figures/` as evidence for the revised protocol; the older unseeded curve is retained only as a template artifact. The table above reports checkpoint epoch and test F1; full per-class validation metrics and confusion matrices are in each run directory.
 - The fixed 60/20/20 split is an internal exploratory split, not a published MIT-BIH benchmark. Report the exact records, class support and any label-informed split selection.
 - Test macros are not to be used for model selection. Re-run final evaluation only after configurations are frozen, and disclose any earlier test access.
 
