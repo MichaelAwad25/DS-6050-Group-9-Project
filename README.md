@@ -204,7 +204,7 @@ Across the three seeds, test macro-F1 is **0.380–0.420** (mean ≈ 0.395). S a
 - [Seed 43 run](results/runs/real-baseline_cnn_seed43/): [config](results/runs/real-baseline_cnn_seed43/config.json), [history](results/runs/real-baseline_cnn_seed43/history.json), [test metrics](results/runs/real-baseline_cnn_seed43/test_metrics.json), [predictions](results/runs/real-baseline_cnn_seed43/predictions.npz)
 - [Seed 44 run](results/runs/real-baseline_cnn_seed44/): [config](results/runs/real-baseline_cnn_seed44/config.json), [history](results/runs/real-baseline_cnn_seed44/history.json), [test metrics](results/runs/real-baseline_cnn_seed44/test_metrics.json), [predictions](results/runs/real-baseline_cnn_seed44/predictions.npz)
 
-Each directory also contains `best_checkpoint.pt`, `model_summary.json`, `latency.json`, `test_access.json`, and `history.csv`. The hybrid model was only smoke-tested, not trained on the real data.
+Each directory also contains `model_summary.json`, `latency.json`, `test_access.json`, and `history.csv`. Trained checkpoint weights are generated locally but not tracked in Git. The hybrid model was only smoke-tested, not trained on the real data.
 
 ## Reporting notes
 

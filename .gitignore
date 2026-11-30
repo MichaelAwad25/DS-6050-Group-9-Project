@@ -12,6 +12,9 @@ data/raw/
 data/processed/
 data/*.zip
 
+# Trained checkpoints (keep metrics and predictions, not model weights)
+*.pt
+
 # Exported archives / bundles
 *.zip
 
